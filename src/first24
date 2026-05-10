@@ -1,0 +1,113 @@
+ADS Assignment 4 - Graphs
+Tasks 1, 2, and 4
+==================================================
+
+Graph (adjacency lists):
+  A: C B D
+  B: A C E G
+  C: A B D
+  D: C A
+  E: G F B
+  F: G E
+  G: F B
+
+
+==================================================
+TASK 1 - Depth First Search from A
+==================================================
+
+Using Sedgewick's recursive DFS (Algorithms 4e, p.537):
+mark the current vertex, then recurse on each unmarked
+neighbour in adjacency-list order.
+
+Trace:
+
+dfs(A)               mark A
+  dfs(C)             mark C        (A's first neighbour)
+    A already marked
+    dfs(B)           mark B        (C's neighbour, A skipped)
+      A, C marked
+      dfs(E)         mark E        (B's first unmarked neighbour)
+        dfs(G)       mark G        (E's first neighbour)
+          dfs(F)     mark F        (G's first neighbour)
+            G, E marked -> return
+          B marked -> return
+        F, B marked -> return
+      G marked -> return
+    dfs(D)           mark D        (C's last neighbour)
+      C, A marked -> return
+  D marked -> return
+
+DFS visit order:  A, C, B, E, G, F, D
+
+
+==================================================
+TASK 2 - Breadth First Search from A
+==================================================
+
+Standard queue-based BFS (Sedgewick, Algorithms 4e, p.539):
+mark the source and enqueue it; on each dequeue, enqueue
+every unmarked neighbour in adjacency-list order.
+
+Trace:
+
+Step | Dequeue | Neighbours scanned    | Newly enqueued | Queue after
+-----+---------+-----------------------+----------------+--------------
+  0  |   ---   |          ---          |       A        | [A]
+  1  |    A    | C, B, D               | C, B, D        | [C, B, D]
+  2  |    C    | A, B, D (all marked)  |     ---        | [B, D]
+  3  |    B    | A, C, E, G            | E, G           | [D, E, G]
+  4  |    D    | C, A (all marked)     |     ---        | [E, G]
+  5  |    E    | G, F, B               | F              | [G, F]
+  6  |    G    | F, B (all marked)     |     ---        | [F]
+  7  |    F    | G, E (all marked)     |     ---        | []
+
+BFS visit order:  A, C, B, D, E, G, F
+
+
+==================================================
+TASK 4 - Shortest path Edinburgh -> Dundee (Dijkstra by hand)
+==================================================
+
+Scottish road network edges (undirected, weighted):
+  Glasgow  -- Stirling  : 50
+  Glasgow  -- Edinburgh : 70
+  Stirling -- Edinburgh : 50
+  Stirling -- Perth     : 40
+  Edinburgh -- Perth    : 100
+  Perth    -- Dundee    : 60
+
+Dijkstra's algorithm:
+Initialise dist(Edinburgh) = 0, all others = infinity.
+Repeatedly settle the unsettled vertex with the smallest
+tentative distance and relax its outgoing edges.
+
+Trace:
+
+Step | Settle         | Updates after relaxation
+-----+----------------+--------------------------------------------------
+  1  | Edinburgh (0)  | Glasgow = 70  (via Edinburgh)
+     |                | Stirling = 50 (via Edinburgh)
+     |                | Perth    = 100 (via Edinburgh)
+-----+----------------+--------------------------------------------------
+  2  | Stirling (50)  | Perth: 50 + 40 = 90 < 100 -> Perth = 90 (via Stirling)
+     |                | Glasgow: 50 + 50 = 100, not better than 70
+-----+----------------+--------------------------------------------------
+  3  | Glasgow (70)   | no improvements
+-----+----------------+--------------------------------------------------
+  4  | Perth (90)     | Dundee = 90 + 60 = 150 (via Perth)
+-----+----------------+--------------------------------------------------
+  5  | Dundee (150)   | target reached, stop
+
+Final distance table:
+  Edinburgh : 0
+  Stirling  : 50
+  Glasgow   : 70
+  Perth     : 90
+  Dundee    : 150
+
+Shortest path:  Edinburgh -> Stirling -> Perth -> Dundee
+Total distance: 150
+
+Note: the direct route Edinburgh -> Perth -> Dundee costs
+100 + 60 = 160, which is worse than going via Stirling (150).
